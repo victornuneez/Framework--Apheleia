@@ -76,7 +76,6 @@ El problema es que en `dist/` esos archivos ya no existen como `.jsx`, sino como
 
 Repetir este cambio en cada archivo transpilado que importe otro componente.
 
-> 💡 **Nota:** esto habría que automatizarlo a futuro (por ejemplo con un plugin de Babel que reescriba extensiones de import, o con un pequeño script post-build que haga un find & replace de `.jsx` a `.js` dentro de `dist/`), para no tener que hacerlo a mano en cada build.
 
 ## Uso básico del framework
 
