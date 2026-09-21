@@ -652,3 +652,8 @@ Apheleia fue construido para comprender desde cero conceptos fundamentales utili
 - Actualización reactiva de la interfaz.
 
 El proyecto prioriza la comprensión de cómo funcionan estas piezas internamente sobre ofrecer una API completa.
+
+## Autor
+
+Victor Nunez
+
