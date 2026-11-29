@@ -1,12 +1,12 @@
 // Variable que guarda el ultimo arbol virtual renderizado en pantalla.
-let oldVDOM = null;
+const renderedTrees = new WeakMap();
 
 // Funcion que crea y devuelve un objeto js con la descripcion de un nodo o varios nodos(VDOM).
 export const createElement = (type, props, ...children) => {
     return {
         type: type,
         props: props || {},
-        children: children.flat().map(child => { // con flat devuelve un array con nodos, no un array con un array dentro de nuevo.
+        children: children.flat(Infinity).filter(child => child != null && typeof child !== 'boolean').map(child => { // con flat devuelve un array con nodos, no un array con un array dentro de nuevo.
             if(typeof child === 'string' || typeof child === 'number') {
                 return {
                     type: 'TEXT_ELEMENT',
@@ -22,13 +22,14 @@ export const createElement = (type, props, ...children) => {
 // Esta funcion convierte los arboles de componentes a arboles de elementos HTML y texto.
 const runComponent = (vNode) => {
     
+    if (vNode == null || typeof vNode === 'boolean') return null;
     if(typeof vNode.type === 'function') {
         return runComponent(vNode.type(vNode.props));
     }
 
     return {
         ...vNode,
-        children: vNode.children.map(child => runComponent(child))
+        children: vNode.children.map(child => runComponent(child)).filter(child => child !== null)
     }
 }
 
@@ -61,8 +62,9 @@ const createDomNode = (vNode) => {
 export const mount = (vNode, container) => {
     container.innerHTML = "";
 
-    const domNode = createDomNode(vNode);
-    container.appendChild(domNode)
+    const resolved = runComponent(vNode);
+    if (resolved) container.appendChild(createDomNode(resolved));
+    renderedTrees.set(container, resolved);
 };
 
 
@@ -105,7 +107,7 @@ const reconcile = (parent, oldVNode, newVNode, index = 0) => {
 
     // El nuevo nodo no existe en la posicion del viejo nodo, entonces se borra el nodo actual en el dom real en esta posicion.
     if(!newVNode) {
-        parent.removeChild(currentNode);
+        if (currentNode) parent.removeChild(currentNode);
         return;
     }
 
@@ -135,19 +137,23 @@ const reconcile = (parent, oldVNode, newVNode, index = 0) => {
     // Obtenemos los hijos de cada arbol virtual, repetimos el proceso recursivamente de reconcile el numero de veces que obtenga max.
     const newChildren = newVNode.children || [];
     const oldChildren = oldVNode.children || [];
-    const max = Math.max(newChildren.length, oldChildren.length);
-
-
-    for(let i = 0; i < max; i++) {
+    // Primero actualizamos los hijos existentes y agregamos los nuevos.
+    for (let i = 0; i < newChildren.length; i++) {
         reconcile(currentNode, oldChildren[i], newChildren[i], i);
-        }
     }
+
+    // Eliminamos de derecha a izquierda para que no cambien los indices pendientes.
+    for (let i = oldChildren.length - 1; i >= newChildren.length; i--) {
+        reconcile(currentNode, oldChildren[i], null, i);
+    }
+}
 
 
 // Esta funcion se encarga de decidir el primer renderizado y la comparacion de arboles virtuales.
 export const update = (container, newVNode) => {
     const vNodeHTML = runComponent(newVNode);
 
+    const oldVDOM = renderedTrees.get(container);
     if(!oldVDOM) {
         mount(vNodeHTML, container);
     
@@ -155,7 +161,7 @@ export const update = (container, newVNode) => {
         reconcile(container, oldVDOM, vNodeHTML)
     }
 
-    oldVDOM = vNodeHTML;
+    renderedTrees.set(container, vNodeHTML);
 };
 
 // Funcion que crea el store, maneja el estado y notifica los cambios. 
