@@ -134,31 +134,13 @@ Por lo tanto, `npm run build` realiza dos tareas:
 1. transforma los archivos `.jsx` de `src/` a `.js` dentro de `dist/`;
 2. corrige automáticamente las importaciones `.jsx` generadas dentro de los archivos de `dist/`.
 
-No es necesario modificar manualmente los archivos generados.
+No es necesario modificar manualmente los archivos generados. Se recomienda Node.js 24 para el proceso de build.
 
 ---
 
 ## Ejecución
 
-Después de construir el proyecto:
-
-```bash
-npm run build
-```
-
-la aplicación queda preparada dentro de `dist/`.
-
-Para ejecutarla, serví el proyecto mediante un servidor HTTP local.
-
-Por ejemplo, utilizando `npx serve`:
-
-```bash
-npx serve .
-```
-
-Luego abrí en el navegador la dirección indicada por el servidor.
-
-> **Importante:** utilizá un servidor HTTP en lugar de abrir `index.html` directamente mediante `file://`, ya que el proyecto utiliza módulos JavaScript.
+Este repositorio contiene el núcleo del framework, no una aplicación con `index.html`. El build genera `dist/framework.js`, que puede importarse desde una aplicación servida por HTTP. Para un ejemplo ejecutable, consultar [Dev-Ticket](https://github.com/victornuneez/Dev-Ticket), que incluye una copia local del núcleo y su propia configuración de build.
 
 ---
 
@@ -314,6 +296,8 @@ Esto permite que Apheleia trabaje con una representación JavaScript de la inter
 ## Reconciliación
 
 Cuando la interfaz debe actualizarse, Apheleia compara el Virtual DOM anterior con el nuevo.
+
+El árbol anterior se conserva por contenedor. Los hijos booleanos, nulos e indefinidos se descartan y las eliminaciones de hijos sobrantes se realizan desde el último índice hacia el primero.
 
 El proceso determina si debe:
 
@@ -631,6 +615,7 @@ Entre sus principales limitaciones se encuentran:
 - No implementa routing.
 - No incluye herramientas de desarrollo propias.
 - El sistema de estado es una implementación simplificada.
+- La reconciliación es posicional: no implementa identidad de nodos mediante `key`.
 - El algoritmo de reconciliación está diseñado para demostrar el concepto y no para competir con implementaciones de producción.
 - Babel forma parte del proceso de construcción, no del runtime del navegador.
 
